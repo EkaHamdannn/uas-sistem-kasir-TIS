@@ -1,69 +1,158 @@
-# CodeIgniter 4 Application Starter
+# Sistem Informasi Kasir dan Penjualan — Toko Felisya
 
-## What is CodeIgniter?
+Aplikasi web kasir (Point of Sale) dan pencatatan penjualan untuk **Toko Felisya** (Jl. Raya Bandar Krajan, Kec. Bandar, Kabupaten Pacitan), dibangun menggunakan **CodeIgniter 4**, **MySQL**, dan **Bootstrap 5**. Dibuat sebagai proyek UAS Mata Kuliah **Testing & Implementasi Sistem (TIS)**.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Fitur Utama
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+- **Autentikasi & Hak Akses** (session, `password_hash`/`password_verify`, CSRF aktif):
+  - **Pemilik**: akses penuh ke seluruh menu, kelola data master, batalkan transaksi, dashboard, dan laporan.
+  - **Kasir**: transaksi penjualan, lihat produk & stok, stok masuk & pelunasan tempo, pengeluaran, dan tutup kas harian.
+- **Transaksi Kasir Satu Layar (POS)**:
+  - Mendukung **scanner barcode USB**, **mode keyboard**, dan **scan kamera HP/webcam** (`html5-qrcode` + `@ericblade/quagga2` untuk format EAN-13, EAN-8, UPC-A, dan Code 128).
+  - Mendukung **dual barcode** (`barcode` eceran dan `barcode_grosir` per pak/renceng/dus) sehingga scan kemasan grosir otomatis memakai harga grosir dan mengurangi stok `qty × isi`.
+  - Metode pembayaran **Tunai**, **Transfer**, dan **DANA/E-Wallet**.
+  - Harga, total, dan kembalian dihitung di server dalam transaksi database dengan penguncian baris (`FOR UPDATE`) agar stok tidak pernah negatif.
+  - Cetak **struk thermal 58 mm**.
+- **Stok Masuk & Tagihan Tempo**:
+  - Pencatatan banyak baris produk, status `lunas`/`tempo`, metode `tunai`/`transfer`, pembaruan otomatis `stok` dan `harga_beli`, peringatan jatuh tempo, dan pelunasan sekali penuh.
+- **Pengeluaran & Tutup Kas Harian**:
+  - `kas_seharusnya = modal_awal + penjualan tunai selesai − bayar tunai ke sales (tgl lunas) − pengeluaran`
+  - `selisih = uang_fisik − kas_seharusnya`, `disetor ≤ uang_fisik`
+  - Setelah kas ditutup, data pada tanggal tersebut otomatis dikunci.
+- **Dashboard & Laporan (Khusus Pemilik)**:
+  - Ringkasan penjualan & laba kotor hari ini, grafik penjualan 7 hari (`Chart.js`), peringatan stok menipis, laporan omzet harian/bulanan, produk terlaris, pembayaran ke sales, rekap kas, dan tampilan cetak.
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+## Teknologi
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+- **Backend**: PHP 8.2+, CodeIgniter 4 (`v4.7.7`)
+- **Database**: MySQL / MariaDB (`db_kasir_felisya`)
+- **Frontend**: Bootstrap 5.3, Bootstrap Icons, Chart.js
+- **Barcode Scanner**: `html5-qrcode`, `@ericblade/quagga2`
 
-## Installation & updates
+## Struktur File Penting
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+```text
+.
+├── app/
+│   ├── Config/
+│   │   ├── App.php                 # Base URL, timezone Asia/Jakarta, locale id
+│   │   ├── Autoload.php            # Autoload helper (url, form, kasir)
+│   │   ├── Filters.php             # Registrasi filter csrf, auth, role
+│   │   ├── Pager.php               # Template pagination Bootstrap 5
+│   │   ├── Routes.php              # Daftar seluruh route & pembatasan peran
+│   │   └── Security.php            # Konfigurasi CSRF (session)
+│   ├── Controllers/
+│   │   ├── Auth.php                # Login, logout, redirect per peran
+│   │   ├── Dashboard.php           # Dashboard pemilik & grafik 7 hari
+│   │   ├── Products.php            # CRUD produk & validasi dual barcode
+│   │   ├── Categories.php          # CRUD kategori produk
+│   │   ├── Suppliers.php           # CRUD pemasok / sales
+│   │   ├── Users.php               # CRUD akun pengguna
+│   │   ├── Sales.php               # POS, API barcode, simpan, batal, struk 58 mm
+│   │   ├── StockIns.php            # Stok masuk, tagihan tempo & pelunasan
+│   │   ├── Expenses.php            # CRUD pengeluaran operasional
+│   │   ├── CashClosings.php        # Tutup kas harian & penguncian tanggal
+│   │   └── Reports.php             # Laporan omzet, laba kotor, terlaris, rekap kas
+│   ├── Database/
+│   │   ├── Migrations/
+│   │   │   ├── 2026-12-24-000001_CreateKasirFelisyaTables.php
+│   │   │   └── 2026-12-24-000002_AddBarcodeGrosirToProducts.php
+│   │   └── Seeds/
+│   │       └── InitialSeeder.php   # 2 akun, 4 kategori, 2 pemasok, 15 produk
+│   ├── Filters/
+│   │   ├── AuthFilter.php          # Proteksi halaman wajib login
+│   │   └── RoleFilter.php          # Proteksi hak akses per peran (403)
+│   ├── Helpers/
+│   │   └── kasir_helper.php        # Helper rupiah(), tgl_indo(), label_metode_bayar()
+│   ├── Models/                     # 10 model tabel beserta aturan validasi
+│   └── Views/
+│       ├── auth/                   # Halaman login
+│       ├── layouts/                # Layout utama & sidebar responsif
+│       ├── dashboard/              # Tampilan dashboard pemilik
+│       ├── products/               # Daftar & form produk (scan USB + kamera)
+│       ├── categories/             # Daftar & modal kategori
+│       ├── suppliers/              # Daftar & modal pemasok
+│       ├── users/                  # Daftar & modal pengguna
+│       ├── sales/                  # POS, riwayat, detail, struk 58 mm
+│       ├── stock_ins/              # Riwayat, tambah stok masuk, tagihan tempo, detail
+│       ├── expenses/               # Daftar, tambah & ubah pengeluaran
+│       ├── cash_closings/          # Form & rekap tutup kas harian
+│       ├── reports/                # Laporan keuangan & tampilan cetak
+│       ├── pagers/                 # Template pagination Bootstrap 5
+│       └── errors/                 # Halaman 403 akses ditolak
+├── docs/
+│   └── SPESIFIKASI.md              # Ringkasan spesifikasi & aturan bisnis sistem
+├── public/
+│   ├── assets/js/barcode-helper.js # Engine pendamping Quagga2 + check digit 1D
+│   └── index.php                   # Entry point aplikasi (document root)
+├── composer.json
+├── env                             # Template konfigurasi .env
+└── spark                           # CLI CodeIgniter 4
+```
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+## Cara Menjalankan di Komputer Lokal
 
-## Setup
+### 1. Persyaratan
+- PHP **8.2+** dengan ekstensi `intl`, `mbstring`, `mysqli`, dan `curl` aktif.
+- MySQL / MariaDB (mis. dari **XAMPP**).
+- **Composer** dan **Git**.
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+### 2. Clone & Pasang Dependensi
+```powershell
+git clone https://github.com/EkaHamdannn/uas-sistem-kasir-TIS.git
+cd uas-sistem-kasir-TIS
+composer install
+```
 
-## Important Change with index.php
+### 3. Buat Database
+Nyalakan **MySQL** di XAMPP, lalu buat database kosong di phpMyAdmin (atau CLI):
+```sql
+CREATE DATABASE db_kasir_felisya CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+### 4. Konfigurasi Environment (`.env`)
+Salin file `env` menjadi `.env`, lalu sesuaikan nilainya:
+```ini
+CI_ENVIRONMENT = development
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
+app.baseURL = 'http://localhost:8080/'
+app.indexPage = ''
+app.defaultLocale = 'id'
+app.appTimezone = 'Asia/Jakarta'
 
-**Please** read the user guide for a better explanation of how CI4 works!
+database.default.hostname = localhost
+database.default.database = db_kasir_felisya
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+database.default.port = 3306
+```
+> Jangan commit file `.env` ke Git (sudah diabaikan oleh `.gitignore`).
 
-## Repository Management
+### 5. Jalankan Migration & Seeder
+```powershell
+php spark migrate
+php spark db:seed InitialSeeder
+```
+*(Jika `php` belum ada di PATH, gunakan `C:\xampp\php\php.exe spark ...`.)*
 
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
+### 6. Jalankan Server Aplikasi
+```powershell
+php spark serve
+```
+Buka browser di **`http://localhost:8080`**.
 
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
+## Akun Bawaan (Seeder)
 
-## Server Requirements
+| Peran | Username | Password |
+|---|---|---|
+| Pemilik | `pemilik` | `pemilik123` |
+| Kasir | `kasir` | `kasir123` |
 
-PHP version 8.2 or higher is required, with the following extensions installed:
+> **Penting:** segera ganti password bawaan sebelum aplikasi digunakan di lingkungan produksi/hosting.
 
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
+## Catatan Deployment & Kamera HP
 
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - The end of life date for PHP 8.1 was December 31, 2025.
-> - If you are still using below PHP 8.2, you should upgrade immediately.
-> - The end of life date for PHP 8.2 will be December 31, 2026.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+- Arahkan **document root** web server/hosting ke folder `public/`.
+- Set `CI_ENVIRONMENT = production` dan `app.baseURL` sesuai domain di file `.env`.
+- Browser ponsel **mewajibkan HTTPS** (atau `localhost`) agar fitur **Scan Kamera** dapat mengakses kamera belakang.
