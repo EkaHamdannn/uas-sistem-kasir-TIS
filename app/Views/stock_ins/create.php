@@ -7,6 +7,23 @@
     </div>
 <?php endif; ?>
 
+<?php
+$oldSupplierId  = (string) old('supplier_id', '');
+$oldStatusBayar = (string) old('status_bayar', 'lunas');
+$oldMetodeBayar = (string) old('metode_bayar', 'tunai');
+$oldJatuhTempo  = (string) old('jatuh_tempo', date('Y-m-d', strtotime('+7 days')));
+$oldProductIds  = (array) (old('product_id') ?? []);
+$oldQtys        = (array) (old('qty') ?? []);
+$oldHargaBelis  = (array) (old('harga_beli') ?? []);
+$oldItems       = [];
+foreach ($oldProductIds as $i => $pid) {
+    $oldItems[] = [
+        'product_id' => (string) $pid,
+        'qty'        => (string) ($oldQtys[$i] ?? '1'),
+        'harga_beli' => (string) ($oldHargaBelis[$i] ?? '0'),
+    ];
+}
+?>
 <form action="<?= site_url('stock-ins/store') ?>" method="post" id="stockInForm">
     <?= csrf_field() ?>
     <div class="card mb-3">
@@ -21,27 +38,27 @@
                     <select name="supplier_id" class="form-select">
                         <option value="">-- Tanpa Pemasok --</option>
                         <?php foreach ($suppliers as $sup): ?>
-                            <option value="<?= $sup['id'] ?>"><?= esc($sup['nama']) ?></option>
+                            <option value="<?= $sup['id'] ?>" <?= $oldSupplierId === (string) $sup['id'] ? 'selected' : '' ?>><?= esc($sup['nama']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
                     <label class="form-label small fw-semibold">Status Bayar</label>
                     <select name="status_bayar" id="statusBayar" class="form-select" required>
-                        <option value="lunas">Lunas</option>
-                        <option value="tempo">Tempo</option>
+                        <option value="lunas" <?= $oldStatusBayar === 'lunas' ? 'selected' : '' ?>>Lunas</option>
+                        <option value="tempo" <?= $oldStatusBayar === 'tempo' ? 'selected' : '' ?>>Tempo</option>
                     </select>
                 </div>
                 <div class="col-md-2" id="wrapMetode">
                     <label class="form-label small fw-semibold">Metode Bayar</label>
                     <select name="metode_bayar" id="metodeBayar" class="form-select">
-                        <option value="tunai">Tunai</option>
-                        <option value="transfer">Transfer</option>
+                        <option value="tunai" <?= $oldMetodeBayar === 'tunai' ? 'selected' : '' ?>>Tunai</option>
+                        <option value="transfer" <?= $oldMetodeBayar === 'transfer' ? 'selected' : '' ?>>Transfer</option>
                     </select>
                 </div>
                 <div class="col-md-2 d-none" id="wrapJatuhTempo">
                     <label class="form-label small fw-semibold">Jatuh Tempo</label>
-                    <input type="date" name="jatuh_tempo" id="jatuhTempo" class="form-control" value="<?= date('Y-m-d', strtotime('+7 days')) ?>">
+                    <input type="date" name="jatuh_tempo" id="jatuhTempo" class="form-control" value="<?= esc($oldJatuhTempo) ?>">
                 </div>
             </div>
         </div>
@@ -125,7 +142,8 @@
     const rowTemplate    = document.getElementById('rowTemplate');
     const grandTotalEl   = document.getElementById('grandTotal');
 
-    const formatRp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const oldItems       = <?= json_encode($oldItems, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;
+    const formatRp       = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
     function syncPaymentFields() {
         const isTempo = statusBayar.value === 'tempo';
@@ -147,18 +165,28 @@
         grandTotalEl.textContent = formatRp(total);
     }
 
-    function addRow() {
+    function addRow(initial = null) {
         const clone = rowTemplate.content.cloneNode(true);
         const tr = clone.querySelector('tr');
-        tr.querySelector('.product-select').addEventListener('change', (e) => {
+        const sel = tr.querySelector('.product-select');
+        const qtyEl = tr.querySelector('.row-qty');
+        const priceEl = tr.querySelector('.row-price');
+
+        if (initial) {
+            if (initial.product_id) sel.value = initial.product_id;
+            if (initial.qty !== undefined) qtyEl.value = initial.qty;
+            if (initial.harga_beli !== undefined) priceEl.value = initial.harga_beli;
+        }
+
+        sel.addEventListener('change', (e) => {
             const opt = e.target.selectedOptions[0];
             if (opt && opt.dataset.harga) {
-                tr.querySelector('.row-price').value = opt.dataset.harga;
+                priceEl.value = opt.dataset.harga;
             }
             recalc();
         });
-        tr.querySelector('.row-qty').addEventListener('input', recalc);
-        tr.querySelector('.row-price').addEventListener('input', recalc);
+        qtyEl.addEventListener('input', recalc);
+        priceEl.addEventListener('input', recalc);
         tr.querySelector('.btn-remove-row').addEventListener('click', () => {
             if (itemsBody.children.length > 1) {
                 tr.remove();
@@ -170,10 +198,14 @@
     }
 
     statusBayar.addEventListener('change', syncPaymentFields);
-    document.getElementById('btnAddRow').addEventListener('click', addRow);
+    document.getElementById('btnAddRow').addEventListener('click', () => addRow());
 
     syncPaymentFields();
-    addRow();
+    if (Array.isArray(oldItems) && oldItems.length > 0) {
+        oldItems.forEach(item => addRow(item));
+    } else {
+        addRow();
+    }
 })();
 </script>
 <?= $this->endSection() ?>

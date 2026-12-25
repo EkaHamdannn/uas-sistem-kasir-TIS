@@ -94,8 +94,17 @@ class StockIns extends BaseController
             return redirect()->back()->withInput()->with('error', 'Pilih metode bayar (Tunai atau Transfer) untuk pembelian lunas.');
         }
 
-        if ($statusBayar === 'tempo' && $jatuhTempo === '') {
-            return redirect()->back()->withInput()->with('error', 'Tanggal jatuh tempo wajib diisi untuk pembelian tempo.');
+        if ($statusBayar === 'tempo') {
+            if ($jatuhTempo === '') {
+                return redirect()->back()->withInput()->with('error', 'Tanggal jatuh tempo wajib diisi untuk pembelian tempo.');
+            }
+            $jtDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $jatuhTempo);
+            if (! $jtDate || $jtDate->format('Y-m-d') !== $jatuhTempo) {
+                return redirect()->back()->withInput()->with('error', 'Format tanggal jatuh tempo tidak valid.');
+            }
+            if ($jatuhTempo < $dateOnly) {
+                return redirect()->back()->withInput()->with('error', 'Tanggal jatuh tempo tidak boleh lebih awal dari tanggal stok masuk (' . tgl_indo($dateOnly) . ').');
+            }
         }
 
         $productIds = (array) $this->request->getPost('product_id');

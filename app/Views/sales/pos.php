@@ -689,14 +689,16 @@
             bayarInput.value = total;
         }
 
-        const bayar = parseInt(bayarInput.value || '0', 10);
-        const kembali = bayar - total;
+        const bayarRaw = bayarInput.value.trim();
+        const hasBayar = bayarRaw !== '';
+        const bayar = hasBayar ? parseInt(bayarRaw, 10) : 0;
+        const kembali = hasBayar ? (bayar - total) : 0;
         kembalianDisp.textContent = formatRp(kembali);
 
         changeBox.classList.remove('border-success', 'bg-success-subtle', 'text-success', 'border-danger', 'bg-danger-subtle', 'text-danger');
-        if (total > 0 && bayar > 0 && kembali < 0) {
+        if (total > 0 && hasBayar && kembali < 0) {
             changeBox.classList.add('border-danger', 'bg-danger-subtle', 'text-danger');
-        } else if (total > 0 && kembali >= 0 && bayar >= total) {
+        } else if (total > 0 && hasBayar && kembali >= 0) {
             changeBox.classList.add('border-success', 'bg-success-subtle', 'text-success');
         }
     }
