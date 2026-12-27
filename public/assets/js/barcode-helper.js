@@ -1,10 +1,13 @@
 (() => {
     /**
-     * Hybrid 1D barcode assist (Quagga2 + native BarcodeDetector)
-     * Berjalan di atas elemen <video> yang sudah dibuka oleh html5-qrcode
-     * sehingga tidak membuka kamera kedua kali dan jauh lebih andal untuk
-     * barcode 1D (EAN-13, EAN-8, UPC-A, Code 128) di webcam laptop maupun HP.
+     * Multi-engine 1D barcode assist untuk webcam laptop & kamera HP:
+     * 1. Native BarcodeDetector API (jika didukung browser/OS)
+     * 2. ZXing-C++ WebAssembly via barcode-detector ponyfill (sangat akurat untuk EAN-13/8, UPC-A, Code 128)
+     * 3. Fallback Quagga2 (jika WASM gagal dimuat / offline)
      */
+    const WANTED_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'code_128'];
+    const WASM_PONYFILL_URL = 'https://cdn.jsdelivr.net/npm/barcode-detector@3/dist/es/ponyfill.js';
+
     function isValidEan13(code) {
         if (!/^\d{13}$/.test(code)) return false;
         let sum = 0;
@@ -39,17 +42,21 @@
         return code.length >= 2;
     }
 
-    function getAvgError(decodedCodes) {
-        if (!Array.isArray(decodedCodes) || !decodedCodes.length) return 0;
+    function getErrorStats(decodedCodes) {
+        if (!Array.isArray(decodedCodes) || !decodedCodes.length) {
+            return { avg: 0, max: 0 };
+        }
         let sum = 0;
         let count = 0;
+        let max = 0;
         for (const c of decodedCodes) {
             if (typeof c.error === 'number' && !Number.isNaN(c.error)) {
                 sum += c.error;
                 count++;
+                if (c.error > max) max = c.error;
             }
         }
-        return count > 0 ? sum / count : 0;
+        return { avg: count > 0 ? sum / count : 0, max };
     }
 
     function createAssistant() {
@@ -58,26 +65,59 @@
         let inFlight = false;
         let canvas = null;
         let ctx = null;
-        let nativeDetector = null;
+        let detector = null;
+        let engineName = 'none';
+        let wasmLoading = false;
         let lastCandidate = '';
         let lastCandidateAt = 0;
         let hitCount = 0;
 
-        async function initNativeDetector() {
-            if (typeof window.BarcodeDetector === 'undefined') return null;
-            try {
-                const supported = await window.BarcodeDetector.getSupportedFormats();
-                const wanted = ['ean_13', 'ean_8', 'upc_a', 'code_128'].filter(f => supported.includes(f));
-                if (wanted.length) {
-                    return new window.BarcodeDetector({ formats: wanted });
+        async function initDetector(onProgress) {
+            // 1. Native BarcodeDetector
+            if (typeof window.BarcodeDetector !== 'undefined') {
+                try {
+                    const supported = await window.BarcodeDetector.getSupportedFormats();
+                    const usable = WANTED_FORMATS.filter(f => supported.includes(f));
+                    if (usable.length === WANTED_FORMATS.length) {
+                        engineName = 'native';
+                        return new window.BarcodeDetector({ formats: usable });
+                    }
+                } catch (_) {}
+            }
+
+            // 2. ZXing-C++ WebAssembly ponyfill (jauh lebih akurat dari ZXing-JS / Quagga2)
+            if (!wasmLoading) {
+                wasmLoading = true;
+                try {
+                    if (typeof onProgress === 'function') {
+                        onProgress('Memuat engine WASM...');
+                    }
+                    const mod = await import(WASM_PONYFILL_URL);
+                    const WasmBD = mod.BarcodeDetector || mod.default;
+                    if (WasmBD) {
+                        engineName = 'zxing-wasm';
+                        return new WasmBD({ formats: WANTED_FORMATS });
+                    }
+                } catch (err) {
+                    console.warn('Gagal memuat zxing-wasm, fallback ke Quagga2:', err);
+                } finally {
+                    wasmLoading = false;
                 }
-            } catch (_) {}
+            }
+
+            engineName = 'quagga2';
             return null;
         }
 
-        function confirmHit(code, onDetected, onProgress, requiredHits = 2) {
+        function confirmHit(code, onDetected, onProgress, requiredHits = 1) {
             const now = Date.now();
-            if (code === lastCandidate && (now - lastCandidateAt) < 1800) {
+            if (requiredHits <= 1) {
+                lastCandidate = '';
+                hitCount = 0;
+                onDetected(code);
+                return;
+            }
+            if (code === lastCandidate && (now - lastCandidateAt) < 2500) {
                 hitCount += 1;
             } else {
                 lastCandidate = code;
@@ -94,39 +134,28 @@
             }
         }
 
-        function runQuaggaOnDataUrl(dataUrl, onDetected, onProgress) {
+        function runQuaggaFallback(canvasEl, onDetected, onProgress) {
             return new Promise((resolve) => {
                 if (typeof window.Quagga === 'undefined') {
                     resolve();
                     return;
                 }
                 window.Quagga.decodeSingle({
-                    src: dataUrl,
+                    src: canvasEl.toDataURL('image/png'),
                     numOfWorkers: 0,
                     locate: true,
-                    inputStream: {
-                        size: 960,
-                    },
-                    locator: {
-                        patchSize: 'medium',
-                        halfSample: true,
-                    },
+                    inputStream: { size: canvasEl.width },
+                    locator: { patchSize: 'large', halfSample: false },
                     decoder: {
-                        readers: [
-                            'ean_reader',
-                            'ean_8_reader',
-                            'upc_reader',
-                            'code_128_reader',
-                        ],
+                        readers: ['ean_reader', 'ean_8_reader', 'upc_reader', 'code_128_reader'],
                     },
                 }, (result) => {
                     try {
                         if (running && result && result.codeResult && result.codeResult.code) {
                             const code = String(result.codeResult.code).trim();
                             const format = String(result.codeResult.format || '').toLowerCase();
-                            const avgErr = getAvgError(result.codeResult.decodedCodes);
-
-                            if (avgErr <= 0.25 && passesCheckDigit(code, format)) {
+                            const stats = getErrorStats(result.codeResult.decodedCodes);
+                            if (stats.avg <= 0.11 && stats.max <= 0.22 && passesCheckDigit(code, format)) {
                                 confirmHit(code, onDetected, onProgress, 2);
                             }
                         }
@@ -144,32 +173,34 @@
 
             inFlight = true;
             try {
-                // 1. Coba native BarcodeDetector jika tersedia (sangat cepat)
-                if (nativeDetector) {
-                    const barcodes = await nativeDetector.detect(video);
+                // 1. Native / ZXing-C++ WASM BarcodeDetector
+                if (detector) {
+                    const barcodes = await detector.detect(video);
                     if (running && barcodes && barcodes.length > 0) {
-                        const raw = String(barcodes[0].rawValue || '').trim();
-                        if (raw) {
-                            confirmHit(raw, onDetected, onProgress, 1);
-                            return;
+                        for (const bc of barcodes) {
+                            const code = String(bc.rawValue || '').trim();
+                            const fmt = String(bc.format || '').toLowerCase();
+                            if (code && passesCheckDigit(code, fmt)) {
+                                confirmHit(code, onDetected, onProgress, 1);
+                                return;
+                            }
                         }
                     }
+                    return;
                 }
 
-                // 2. Fallback & penguat 1D: Quagga2 pada snapshot frame video
+                // 2. Fallback Quagga2 jika WASM tidak tersedia
                 if (typeof window.Quagga !== 'undefined') {
                     if (!canvas) {
                         canvas = document.createElement('canvas');
                         ctx = canvas.getContext('2d', { willReadFrequently: true });
                     }
-                    const maxW = 960;
-                    const scale = video.videoWidth > maxW ? (maxW / video.videoWidth) : 1;
-                    canvas.width = Math.round(video.videoWidth * scale);
+                    const targetW = Math.min(video.videoWidth, 1024);
+                    const scale = targetW / video.videoWidth;
+                    canvas.width = targetW;
                     canvas.height = Math.round(video.videoHeight * scale);
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-                    const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-                    await runQuaggaOnDataUrl(dataUrl, onDetected, onProgress);
+                    await runQuaggaFallback(canvas, onDetected, onProgress);
                 }
             } catch (_) {
                 // Abaikan error frame sementara
@@ -187,11 +218,19 @@
                 running = true;
                 lastCandidate = '';
                 hitCount = 0;
-                nativeDetector = await initNativeDetector();
+
+                if (!detector) {
+                    detector = await initDetector(onProgress);
+                }
+
+                if (!running) return;
+                if (typeof onProgress === 'function') {
+                    onProgress(engineName === 'zxing-wasm' ? 'Memindai (WASM)...' : 'Memindai...');
+                }
 
                 timer = setInterval(() => {
                     tick(containerEl, onDetected, onProgress);
-                }, 260);
+                }, detector ? 180 : 280);
             },
             stop() {
                 running = false;

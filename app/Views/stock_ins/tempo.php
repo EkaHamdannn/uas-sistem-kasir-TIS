@@ -89,41 +89,6 @@
                                     </button>
                                 </td>
                             </tr>
-
-                            <div class="modal fade" id="settleModal<?= $b['id'] ?>" tabindex="-1">
-                                <div class="modal-dialog modal-dialog-centered">
-                                    <div class="modal-content">
-                                        <form action="<?= site_url('stock-ins/settle/' . $b['id']) ?>" method="post">
-                                            <?= csrf_field() ?>
-                                            <div class="modal-header">
-                                                <h5 class="modal-title fs-6 fw-bold">Pelunasan Tagihan #<?= $b['id'] ?></h5>
-                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="alert alert-light border small mb-3">
-                                                    <div>Pemasok: <strong><?= esc($b['supplier_name'] ?: '-') ?></strong></div>
-                                                    <div>Total Pelunasan Penuh: <strong class="text-primary num"><?= rupiah($b['total']) ?></strong></div>
-                                                </div>
-                                                <div class="mb-3">
-                                                    <label class="form-label small fw-semibold">Metode Pembayaran</label>
-                                                    <select name="metode_bayar" class="form-select" required>
-                                                        <option value="tunai">Tunai (mengurangi kas laci hari pelunasan)</option>
-                                                        <option value="transfer">Transfer (tidak mengurangi uang di laci)</option>
-                                                    </select>
-                                                </div>
-                                                <div>
-                                                    <label class="form-label small fw-semibold">Tanggal Pelunasan</label>
-                                                    <input type="date" name="tanggal_lunas" class="form-control" value="<?= date('Y-m-d') ?>" required>
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
-                                                <button type="submit" class="btn btn-sm btn-success">Konfirmasi Lunas</button>
-                                            </div>
-                                        </form>
-                                    </div>
-                                </div>
-                            </div>
                         <?php endforeach; ?>
                     <?php endif; ?>
                 </tbody>
@@ -131,4 +96,43 @@
         </div>
     </div>
 </div>
+
+<?php if (! empty($bills)): ?>
+    <?php foreach ($bills as $b): ?>
+        <div class="modal fade" id="settleModal<?= $b['id'] ?>" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <form action="<?= site_url('stock-ins/settle/' . $b['id']) ?>" method="post">
+                        <?= csrf_field() ?>
+                        <div class="modal-header">
+                            <h5 class="modal-title fs-6 fw-bold">Pelunasan Tagihan #<?= $b['id'] ?></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="alert alert-light border small mb-3">
+                                <div>Pemasok: <strong><?= esc($b['supplier_name'] ?: '-') ?></strong></div>
+                                <div>Total Pelunasan Penuh: <strong class="text-primary num"><?= rupiah($b['total']) ?></strong></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold">Metode Pembayaran</label>
+                                <select name="metode_bayar" class="form-select" required>
+                                    <option value="tunai">Tunai (mengurangi kas laci hari pelunasan)</option>
+                                    <option value="transfer">Transfer (tidak mengurangi uang di laci)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label small fw-semibold">Tanggal Pelunasan</label>
+                                <input type="date" name="tanggal_lunas" class="form-control" value="<?= date('Y-m-d') ?>" required>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-sm btn-success">Konfirmasi Lunas</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <?php endforeach; ?>
+<?php endif; ?>
 <?= $this->endSection() ?>

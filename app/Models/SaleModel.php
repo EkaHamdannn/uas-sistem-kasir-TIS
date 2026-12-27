@@ -21,6 +21,7 @@ class SaleModel extends Model
     ];
 
     protected $validationRules = [
+        'id'           => 'permit_empty|is_natural_no_zero',
         'user_id'      => 'required|is_natural_no_zero',
         'no_faktur'    => 'required|max_length[30]|is_unique[sales.no_faktur,id,{id}]',
         'tanggal'      => 'required',

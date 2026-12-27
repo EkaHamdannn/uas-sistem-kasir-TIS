@@ -3,13 +3,13 @@
 <?= $this->section('styles') ?>
 <style>
     .pos-product-grid {
-        max-height: 280px;
+        max-height: 230px;
         overflow-y: auto;
     }
     .product-tile {
         border: 1px solid #e2e8f0;
         border-radius: 0.6rem;
-        padding: 0.6rem 0.75rem;
+        padding: 0.55rem 0.7rem;
         cursor: pointer;
         background: #fff;
         transition: all 0.12s;
@@ -25,11 +25,41 @@
         cursor: not-allowed;
         background: #f8fafc;
     }
+    .payment-panel-card {
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    .total-hero {
+        background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+        border: 1.5px solid #bfdbfe;
+        border-radius: 0.85rem;
+        padding: 1.15rem 1.35rem;
+    }
     .total-display {
-        font-size: 2rem;
+        font-size: 2.65rem;
         font-weight: 800;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
         line-height: 1.1;
+    }
+    #bayarInput {
+        font-size: 1.6rem;
+        min-height: 58px;
+        border-width: 1.5px;
+    }
+    #changeBox {
+        padding: 0.9rem 1.15rem;
+        background: #f8fafc;
+    }
+    #kembalianDisplay {
+        font-size: 1.55rem;
+    }
+    #quickCash .btn {
+        min-height: 40px;
+        font-weight: 600;
+    }
+    #btnSubmitSale {
+        min-height: 56px;
+        font-size: 1.12rem;
     }
     #cameraScannerCard {
         border: 2px solid #2563eb;
@@ -73,7 +103,14 @@
     }
     @media (max-width: 575.98px) {
         .total-display {
-            font-size: 1.65rem;
+            font-size: 2rem;
+        }
+        #bayarInput {
+            font-size: 1.35rem;
+            min-height: 50px;
+        }
+        #kembalianDisplay {
+            font-size: 1.3rem;
         }
         .pos-product-grid {
             max-height: 220px;
@@ -95,9 +132,9 @@
     </div>
 <?php endif; ?>
 
-<div class="row g-3">
-    <!-- Left column: Scanner + Search + Product Picker + Cart -->
-    <div class="col-lg-8">
+<div class="row g-3 g-xl-4">
+    <!-- Left column: Scanner + Cart + Product Picker -->
+    <div class="col-lg-7">
         <div class="card mb-3">
             <div class="card-body p-3">
                 <!-- Mode & Camera Controls -->
@@ -129,16 +166,16 @@
                     </button>
                 </div>
 
-                <div class="small text-muted mb-2 d-flex flex-wrap justify-content-between gap-1">
+                <div class="small text-muted d-flex flex-wrap justify-content-between gap-1">
                     <span id="modeHint">Mode Scan aktif: kursor otomatis di kotak scan. Enter tidak menyimpan transaksi.</span>
-                    <span class="d-none d-md-inline text-secondary"><code>F2</code> Scan &bull; <code>F4</code> Bayar &bull; <code>F8</code> Kamera</span>
+                    <span class="d-none d-xl-inline text-secondary"><code>F2</code> Scan &bull; <code>F4</code> Bayar &bull; <code>F8</code> Kamera</span>
                 </div>
 
                 <!-- Live Scan Feedback Alert (selalu dekat kotak scan / kamera agar nyaman di HP) -->
-                <div id="scanAlert" class="alert py-2 px-3 small mb-2 d-none" role="alert"></div>
+                <div id="scanAlert" class="alert py-2 px-3 small mt-2 mb-0 d-none" role="alert"></div>
 
                 <!-- Camera Barcode Scanner Panel -->
-                <div id="cameraScannerCard" class="card mb-3 d-none">
+                <div id="cameraScannerCard" class="card mt-3 mb-0 d-none">
                     <div class="card-header bg-transparent border-secondary d-flex justify-content-between align-items-center py-2 px-3">
                         <div class="small fw-semibold d-flex align-items-center gap-2">
                             <i class="bi bi-camera-video-fill text-info"></i>
@@ -159,13 +196,10 @@
                         </div>
                     </div>
                 </div>
-
-                <div class="small text-muted mb-2">Klik produk di bawah untuk langsung menambahkan ke keranjang:</div>
-                <div class="row g-2 pos-product-grid" id="productList"></div>
             </div>
         </div>
 
-        <div class="card">
+        <div class="card mb-3">
             <div class="card-header bg-white py-2 px-3 d-flex justify-content-between align-items-center">
                 <span class="fw-bold"><i class="bi bi-cart3 text-primary me-1"></i> Keranjang Belanja (<span id="cartCount">0</span> item)</span>
                 <button type="button" class="btn btn-sm btn-outline-danger" id="btnClearCart">
@@ -174,20 +208,20 @@
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0" style="min-width: 560px;">
+                    <table class="table align-middle mb-0" style="min-width: 520px;">
                         <thead>
                             <tr>
                                 <th>Produk</th>
-                                <th width="150">Satuan</th>
-                                <th width="130" class="text-center">Qty</th>
+                                <th width="140">Satuan</th>
+                                <th width="122" class="text-center">Qty</th>
                                 <th class="text-end">Harga</th>
                                 <th class="text-end">Subtotal</th>
-                                <th width="46"></th>
+                                <th width="42"></th>
                             </tr>
                         </thead>
                         <tbody id="cartBody">
                             <tr id="emptyCartRow">
-                                <td colspan="6" class="text-center text-muted py-5">
+                                <td colspan="6" class="text-center text-muted py-4">
                                     <i class="bi bi-cart-x fs-2 d-block mb-1 opacity-50"></i>
                                     Keranjang masih kosong. Pilih atau scan produk terlebih dahulu.
                                 </td>
@@ -197,53 +231,72 @@
                 </div>
             </div>
         </div>
+
+        <div class="card">
+            <div class="card-header bg-white py-2 px-3 small fw-semibold text-muted">
+                <i class="bi bi-grid me-1"></i> Pilih Produk Cepat
+            </div>
+            <div class="card-body p-2 p-sm-3">
+                <div class="row g-2 pos-product-grid" id="productList"></div>
+            </div>
+        </div>
     </div>
 
-    <!-- Right column: Payment Panel -->
-    <div class="col-lg-4">
-        <div class="card sticky-lg-top" style="top: 76px;" id="paymentPanel">
+    <!-- Right column: Primary Payment Panel -->
+    <div class="col-lg-5">
+        <div class="card payment-panel-card sticky-lg-top" style="top: 76px;" id="paymentPanel">
+            <div class="card-header bg-white py-3 px-4 d-flex justify-content-between align-items-center">
+                <span class="fw-bold fs-6"><i class="bi bi-cash-coin text-primary me-2"></i>Pembayaran</span>
+                <span class="badge bg-primary-subtle text-primary">Kasir Utama</span>
+            </div>
             <div class="card-body p-3 p-md-4">
-                <div class="bg-light rounded-3 p-3 mb-3 text-end border">
-                    <div class="text-muted small fw-semibold text-uppercase">Total Belanja</div>
+                <div class="total-hero mb-4 text-end">
+                    <div class="text-primary small fw-bold text-uppercase mb-1">Total Belanja</div>
                     <div class="total-display text-primary num" id="totalDisplay">Rp 0</div>
                 </div>
 
-                <div class="mb-3">
-                    <label class="form-label small fw-bold">Metode Pembayaran</label>
+                <div class="mb-4">
+                    <label class="form-label fw-bold mb-2">Metode Pembayaran</label>
                     <div class="btn-group w-100" role="group">
                         <input type="radio" class="btn-check" name="metode_bayar" id="mTunai" value="tunai" checked>
-                        <label class="btn btn-outline-primary btn-sm py-2" for="mTunai">Tunai</label>
+                        <label class="btn btn-outline-primary py-2 px-3 fw-semibold" for="mTunai">
+                            <i class="bi bi-cash me-1 d-none d-sm-inline"></i>Tunai
+                        </label>
 
                         <input type="radio" class="btn-check" name="metode_bayar" id="mTransfer" value="transfer">
-                        <label class="btn btn-outline-primary btn-sm py-2" for="mTransfer">Transfer</label>
+                        <label class="btn btn-outline-primary py-2 px-3 fw-semibold" for="mTransfer">
+                            <i class="bi bi-bank me-1 d-none d-sm-inline"></i>Transfer
+                        </label>
 
                         <input type="radio" class="btn-check" name="metode_bayar" id="mEwallet" value="ewallet">
-                        <label class="btn btn-outline-primary btn-sm py-2" for="mEwallet">DANA/E-Wallet</label>
+                        <label class="btn btn-outline-primary py-2 px-3 fw-semibold" for="mEwallet">
+                            <i class="bi bi-wallet2 me-1 d-none d-sm-inline"></i>DANA/E-Wallet
+                        </label>
                     </div>
                 </div>
 
                 <div class="mb-2">
-                    <label for="bayarInput" class="form-label small fw-bold">Jumlah Bayar (Rp)</label>
+                    <label for="bayarInput" class="form-label fw-bold mb-2">Jumlah Bayar (Rp)</label>
                     <input type="number" id="bayarInput" class="form-control form-control-lg num text-end fw-bold" min="0" step="1" placeholder="0" <?= $isClosed ? 'disabled' : '' ?>>
                 </div>
 
-                <div class="d-flex flex-wrap gap-1 mb-3" id="quickCash">
+                <div class="d-flex flex-wrap gap-2 mb-4" id="quickCash">
                     <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-cash="exact">Uang Pas</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="10000">10rb</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="20000">20rb</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="50000">50rb</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" data-cash="100000">100rb</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-cash="10000">10rb</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-cash="20000">20rb</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-cash="50000">50rb</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary flex-fill" data-cash="100000">100rb</button>
                 </div>
 
-                <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 border mb-3" id="changeBox">
-                    <span class="small fw-semibold">Kembalian</span>
-                    <span class="h5 mb-0 fw-bold num" id="kembalianDisplay">Rp 0</span>
+                <div class="d-flex justify-content-between align-items-center rounded-3 border mb-4" id="changeBox">
+                    <span class="fw-bold">Kembalian</span>
+                    <span class="mb-0 fw-bold num" id="kembalianDisplay">Rp 0</span>
                 </div>
 
-                <div id="posError" class="alert alert-danger py-2 px-3 small d-none"></div>
+                <div id="posError" class="alert alert-danger py-2 px-3 small mb-3 d-none"></div>
 
                 <button type="button" id="btnSubmitSale" class="btn btn-primary btn-lg w-100 fw-bold" <?= $isClosed ? 'disabled' : '' ?>>
-                    <i class="bi bi-printer me-1"></i> Simpan &amp; Cetak Struk
+                    <i class="bi bi-printer me-2"></i> Simpan &amp; Cetak Struk
                 </button>
             </div>
         </div>
@@ -280,7 +333,7 @@
 <?= $this->section('scripts') ?>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
-<script src="<?= base_url('assets/js/barcode-helper.js') ?>"></script>
+<script src="<?= base_url('assets/js/barcode-helper.js?v=4') ?>"></script>
 <script>
 (() => {
     const initialProducts = <?= json_encode($products, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>;

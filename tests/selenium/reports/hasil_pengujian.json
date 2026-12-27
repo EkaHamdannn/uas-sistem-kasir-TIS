@@ -1,14 +1,14 @@
 {
   "judul": "Laporan Pengujian Otomatis Black-Box (Selenium) — Sistem Kasir Toko Felisya",
-  "waktu_uji": "25 Dec 2026 09:42:52 WIB",
+  "waktu_uji": "25 Dec 2026 19:10:55 WIB",
   "base_url": "http://localhost:8080",
   "ringkasan": {
-    "total": 24,
-    "pass": 24,
+    "total": 27,
+    "pass": 27,
     "fail": 0,
     "pass_rate_persen": 100.0,
-    "durasi_total_detik": 39.7,
-    "kesimpulan": "Seluruh 24 skenario uji otomatis berjalan sesuai hasil yang diharapkan (100.0% PASS). Hasil ini perlu dilengkapi uji coba langsung (UAT) bersama pengguna di Toko Felisya, termasuk kamera ponsel asli dan scanner USB fisik."
+    "durasi_total_detik": 56.19,
+    "kesimpulan": "Seluruh 27 skenario uji otomatis berjalan sesuai hasil yang diharapkan (100.0% PASS). Hasil ini perlu dilengkapi uji coba langsung (UAT) bersama pengguna di Toko Felisya, termasuk kamera ponsel asli dan scanner USB fisik."
   },
   "per_modul": {
     "Autentikasi & Akses": {
@@ -41,6 +41,11 @@
       "fail": 0,
       "total": 1
     },
+    "Data Master Lainnya": {
+      "pass": 3,
+      "fail": 0,
+      "total": 3
+    },
     "Kompatibilitas": {
       "pass": 2,
       "fail": 0,
@@ -60,7 +65,7 @@
       "expected": "Muncul pesan gagal",
       "actual": "Muncul pesan: \"Username atau password salah.\"",
       "status": "PASS",
-      "duration_sec": 1.83,
+      "duration_sec": 1.91,
       "screenshot": "screenshots/TC-02.png",
       "browser": "Chrome",
       "note": ""
@@ -72,7 +77,7 @@
       "expected": "Masuk dashboard",
       "actual": "Berhasil masuk ke http://localhost:8080/dashboard (\"Dashboard Pemilik\")",
       "status": "PASS",
-      "duration_sec": 1.87,
+      "duration_sec": 1.94,
       "screenshot": "screenshots/TC-01.png",
       "browser": "Chrome",
       "note": ""
@@ -84,7 +89,7 @@
       "expected": "Akses ditolak",
       "actual": "Akses kasir ke /reports ditolak dengan halaman 403 - Akses Ditolak",
       "status": "PASS",
-      "duration_sec": 3.02,
+      "duration_sec": 3.23,
       "screenshot": "screenshots/TC-03.png",
       "browser": "Chrome",
       "note": ""
@@ -94,9 +99,9 @@
       "modul": "Data Master Produk",
       "skenario": "Tambah produk valid",
       "expected": "Produk tersimpan",
-      "actual": "Produk tersimpan (id=26): \"Produk berhasil ditambahkan.\"",
+      "actual": "Produk tersimpan (id=34): \"Produk berhasil ditambahkan.\"",
       "status": "PASS",
-      "duration_sec": 2.75,
+      "duration_sec": 2.83,
       "screenshot": "screenshots/TC-04.png",
       "browser": "Chrome",
       "note": ""
@@ -108,7 +113,7 @@
       "expected": "Ditolak",
       "actual": "Ditolak (jumlah baris=1): \"Periksa kembali input Anda: Kode produk sudah digunakan.\"",
       "status": "PASS",
-      "duration_sec": 1.33,
+      "duration_sec": 1.42,
       "screenshot": "screenshots/TC-05.png",
       "browser": "Chrome",
       "note": ""
@@ -120,7 +125,7 @@
       "expected": "Ditolak",
       "actual": "Validasi server menolak harga negatif: \"Periksa kembali input Anda: Harga jual harus lebih dari 0.\"",
       "status": "PASS",
-      "duration_sec": 1.31,
+      "duration_sec": 1.43,
       "screenshot": "screenshots/TC-06.png",
       "browser": "Chrome",
       "note": ""
@@ -132,7 +137,7 @@
       "expected": "Harga baru dipakai di kasir",
       "actual": "Harga baru tampil di kasir: \"Produk Uji Selenium Rp 2.000 Stok: 20 Grosir: Rp 14.000/renceng\"",
       "status": "PASS",
-      "duration_sec": 2.52,
+      "duration_sec": 2.65,
       "screenshot": "screenshots/TC-07.png",
       "browser": "Chrome",
       "note": ""
@@ -144,7 +149,7 @@
       "expected": "Stok bertambah 10",
       "actual": "Stok bertambah dari 20 menjadi 30 pcs (tanggal 2026-12-25)",
       "status": "PASS",
-      "duration_sec": 2.09,
+      "duration_sec": 2.26,
       "screenshot": "screenshots/TC-08.png",
       "browser": "Chrome",
       "note": ""
@@ -154,9 +159,9 @@
       "modul": "Stok Masuk & Tempo",
       "skenario": "Stok masuk secara tempo",
       "expected": "Stok bertambah, kas tidak berkurang",
-      "actual": "Stok=35 pcs, faktur tempo #10, pembayaran sales tetap Rp 11.000: True",
+      "actual": "Stok=35 pcs, faktur tempo #22, pembayaran sales tetap Rp 11.000: True",
       "status": "PASS",
-      "duration_sec": 2.06,
+      "duration_sec": 2.23,
       "screenshot": "screenshots/TC-21.png",
       "browser": "Chrome",
       "note": ""
@@ -166,9 +171,9 @@
       "modul": "Stok Masuk & Tempo",
       "skenario": "Lunasi tagihan tempo",
       "expected": "Status lunas; jika tunai, kas berkurang",
-      "actual": "Tagihan #10 status=lunas, tanggal_lunas=2026-12-25 09:43:19",
+      "actual": "Tagihan #22 status=lunas, tanggal_lunas=2026-12-25 19:11:23",
       "status": "PASS",
-      "duration_sec": 1.34,
+      "duration_sec": 1.41,
       "screenshot": "screenshots/TC-22.png",
       "browser": "Chrome",
       "note": ""
@@ -178,9 +183,9 @@
       "modul": "Transaksi POS & Struk",
       "skenario": "Jual 2 unit (1 produk) tunai",
       "expected": "Total dan kembalian benar",
-      "actual": "Faktur TRX-20261225-0001: total=Rp 4.000. bayar=Rp 10.000. kembalian=Rp 6.000",
+      "actual": "Faktur TRX-20261225-0004: total=Rp 4.000. bayar=Rp 10.000. kembalian=Rp 6.000",
       "status": "PASS",
-      "duration_sec": 2.43,
+      "duration_sec": 2.55,
       "screenshot": "screenshots/TC-09.png",
       "browser": "Chrome",
       "note": ""
@@ -192,7 +197,7 @@
       "expected": "Stok berkurang",
       "actual": "Stok otomatis berkurang dari 35 menjadi 33 pcs setelah jual 2 pcs",
       "status": "PASS",
-      "duration_sec": 0.62,
+      "duration_sec": 0.65,
       "screenshot": "screenshots/TC-13.png",
       "browser": "Chrome",
       "note": ""
@@ -202,7 +207,7 @@
       "modul": "Transaksi POS & Struk",
       "skenario": "Cetak struk",
       "expected": "Isi sama dengan transaksi",
-      "actual": "Struk 58 mm memuat faktur TRX-20261225-0001, item, total Rp 4.000 & kembalian Rp 6.000",
+      "actual": "Struk 58 mm memuat faktur TRX-20261225-0004, item, total Rp 4.000 & kembalian Rp 6.000",
       "status": "PASS",
       "duration_sec": 0.46,
       "screenshot": "screenshots/TC-14.png",
@@ -216,7 +221,7 @@
       "expected": "Harga grosir dipakai, stok berkurang sesuai isi",
       "actual": "Harga grosir=Rp 14.000 (DANA/E-Wallet), stok berkurang 10 pcs (33->23)",
       "status": "PASS",
-      "duration_sec": 2.26,
+      "duration_sec": 2.35,
       "screenshot": "screenshots/TC-10.png",
       "browser": "Chrome",
       "note": ""
@@ -228,7 +233,7 @@
       "expected": "Otomatis masuk satuan grosir & harga grosir",
       "actual": "Scan barcode grosir otomatis masuk satuan=\"grosir\". total=Rp 14.000 | \"Produk Uji Selenium (GROSIR / renceng) ditambahkan (qty: 1).\"",
       "status": "PASS",
-      "duration_sec": 1.13,
+      "duration_sec": 1.17,
       "screenshot": "screenshots/TC-23.png",
       "browser": "Chrome",
       "note": ""
@@ -238,9 +243,9 @@
       "modul": "Transaksi POS & Struk",
       "skenario": "Jumlah melebihi stok",
       "expected": "Ditolak",
-      "actual": "Transaksi ditolak: \"Stok \"Produk Uji Selenium\" tidak cukup (tersedia 23 pcs).\"",
+      "actual": "Transaksi ditolak: \"Stok \"Produk Uji Selenium\" tidak cukup. Tersedia: 23 pcs, dibutuhkan: 50 pcs.\"",
       "status": "PASS",
-      "duration_sec": 1.46,
+      "duration_sec": 2.06,
       "screenshot": "screenshots/TC-11.png",
       "browser": "Chrome",
       "note": ""
@@ -252,7 +257,7 @@
       "expected": "Ditolak",
       "actual": "Transaksi ditolak: \"Nominal bayar kurang. Total belanja Rp 2.000, dibayar Rp 500.\"",
       "status": "PASS",
-      "duration_sec": 1.54,
+      "duration_sec": 1.65,
       "screenshot": "screenshots/TC-12.png",
       "browser": "Chrome",
       "note": ""
@@ -262,9 +267,9 @@
       "modul": "Transaksi POS & Struk",
       "skenario": "Batalkan transaksi",
       "expected": "Status batal, stok kembali",
-      "actual": "Status=batal, stok kembali 23->33 pcs | \"Transaksi TRX-20261225-0002 berhasil dibatalkan dan stok produk telah dikembalikan.\"",
+      "actual": "Status=batal, stok kembali 23->33 pcs | \"Transaksi TRX-20261225-0005 berhasil dibatalkan dan stok produk telah dikembalikan.\"",
       "status": "PASS",
-      "duration_sec": 1.42,
+      "duration_sec": 1.45,
       "screenshot": "screenshots/TC-15.png",
       "browser": "Chrome",
       "note": ""
@@ -276,7 +281,7 @@
       "expected": "Masuk rekap kas",
       "actual": "Pengeluaran Rp 10.000 tanggal 2026-12-25 tersimpan dan masuk daftar",
       "status": "PASS",
-      "duration_sec": 1.63,
+      "duration_sec": 1.62,
       "screenshot": "screenshots/TC-16.png",
       "browser": "Chrome",
       "note": ""
@@ -286,9 +291,9 @@
       "modul": "Pengeluaran & Tutup Kas",
       "skenario": "Tutup kas (semua komponen rumus)",
       "expected": "Kas seharusnya dan selisih benar",
-      "actual": "modal=Rp 100.000 + tunai=Rp 4.000 - bayar_sales=Rp 16.000 - pengeluaran=Rp 10.000 => kas_seharusnya=Rp 78.000. fisik=Rp 77.500. selisih=Rp -500",
+      "actual": "modal=Rp 100.000 + tunai=Rp 30.000 - bayar_sales=Rp 16.000 - pengeluaran=Rp 10.000 => kas_seharusnya=Rp 104.000, fisik=Rp 103.500, selisih=Rp -500",
       "status": "PASS",
-      "duration_sec": 1.57,
+      "duration_sec": 1.68,
       "screenshot": "screenshots/TC-17.png",
       "browser": "Chrome",
       "note": ""
@@ -300,7 +305,7 @@
       "expected": "Ditolak",
       "actual": "Halaman POS terkunci & tombol simpan nonaktif: \"Kas hari ini sudah ditutup! Transaksi penjualan baru tidak dapat disimpan untuk tanggal 25 Des 2026.\"",
       "status": "PASS",
-      "duration_sec": 0.54,
+      "duration_sec": 0.56,
       "screenshot": "screenshots/TC-18.png",
       "browser": "Chrome",
       "note": ""
@@ -312,8 +317,44 @@
       "expected": "Hanya data periode itu",
       "actual": "Filter periode 2026-12-25 hanya menampilkan transaksi selesai hari ini (omzet Rp 4.000)",
       "status": "PASS",
-      "duration_sec": 0.55,
+      "duration_sec": 0.56,
       "screenshot": "screenshots/TC-19.png",
+      "browser": "Chrome",
+      "note": ""
+    },
+    {
+      "tc_id": "TC-24",
+      "modul": "Data Master Lainnya",
+      "skenario": "Kelola pengguna: tambah, ubah, nonaktifkan (KF-02)",
+      "expected": "Perubahan tersimpan dan status nonaktif",
+      "actual": "Tambah -> ubah nama (Kasir Uji Diubah) -> nonaktifkan (is_active=0) berhasil",
+      "status": "PASS",
+      "duration_sec": 3.52,
+      "screenshot": "screenshots/TC-24.png",
+      "browser": "Chrome",
+      "note": ""
+    },
+    {
+      "tc_id": "TC-25",
+      "modul": "Data Master Lainnya",
+      "skenario": "Kelola kategori: tambah, ubah, hapus (KF-03)",
+      "expected": "Kategori tersimpan, berubah, lalu terhapus",
+      "actual": "Tambah -> ubah (Kategori Uji Selenium Ubah) -> hapus (sisa=0) berhasil",
+      "status": "PASS",
+      "duration_sec": 3.42,
+      "screenshot": "screenshots/TC-25.png",
+      "browser": "Chrome",
+      "note": ""
+    },
+    {
+      "tc_id": "TC-26",
+      "modul": "Data Master Lainnya",
+      "skenario": "Kelola pemasok: tambah, ubah, hapus (KF-04)",
+      "expected": "Pemasok tersimpan, berubah, lalu terhapus",
+      "actual": "Tambah -> ubah (Pemasok Uji Selenium Ubah) -> hapus (sisa=0) berhasil",
+      "status": "PASS",
+      "duration_sec": 3.53,
+      "screenshot": "screenshots/TC-26.png",
       "browser": "Chrome",
       "note": ""
     },
@@ -324,7 +365,7 @@
       "expected": "Tampilan dan fungsi berjalan",
       "actual": "Tampilan mobile 390x844 rapi (menu offcanvas=True, tombol Scan Kamera=True, tanpa horizontal overflow=True)",
       "status": "PASS",
-      "duration_sec": 1.95,
+      "duration_sec": 5.36,
       "screenshot": "screenshots/TC-20_mobile.png",
       "browser": "Chrome (Emulasi Ponsel)",
       "note": ""
@@ -336,7 +377,7 @@
       "expected": "Tampilan dan fungsi berjalan",
       "actual": "Dashboard, grafik penjualan & navigasi berjalan normal di Microsoft Edge",
       "status": "PASS",
-      "duration_sec": 2.02,
+      "duration_sec": 2.29,
       "screenshot": "screenshots/TC-20_edge.png",
       "browser": "Microsoft Edge",
       "note": ""

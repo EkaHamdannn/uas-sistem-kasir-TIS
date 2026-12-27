@@ -60,28 +60,6 @@
                                             </form>
                                         </td>
                                     </tr>
-
-                                    <div class="modal fade" id="editCat<?= $cat['id'] ?>" tabindex="-1">
-                                        <div class="modal-dialog modal-sm modal-dialog-centered">
-                                            <div class="modal-content">
-                                                <form action="<?= site_url('categories/update/' . $cat['id']) ?>" method="post">
-                                                    <?= csrf_field() ?>
-                                                    <div class="modal-header">
-                                                        <h5 class="modal-title fs-6 fw-bold">Ubah Kategori</h5>
-                                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                    </div>
-                                                    <div class="modal-body">
-                                                        <label class="form-label small fw-semibold">Nama Kategori</label>
-                                                        <input type="text" name="nama" class="form-control" value="<?= esc($cat['nama']) ?>" required>
-                                                    </div>
-                                                    <div class="modal-footer">
-                                                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
-                                                        <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
-                                                    </div>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    </div>
                                 <?php endforeach; ?>
                             <?php endif; ?>
                         </tbody>
@@ -95,4 +73,28 @@
         </div>
     </div>
 </div>
+
+<?php foreach ($categories as $cat): ?>
+    <div class="modal fade" id="editCat<?= $cat['id'] ?>" tabindex="-1">
+        <div class="modal-dialog modal-sm modal-dialog-centered">
+            <div class="modal-content">
+                <form action="<?= site_url('categories/update/' . $cat['id']) ?>" method="post">
+                    <?= csrf_field() ?>
+                    <div class="modal-header">
+                        <h5 class="modal-title fs-6 fw-bold">Ubah Kategori</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label class="form-label small fw-semibold">Nama Kategori</label>
+                        <input type="text" name="nama" class="form-control" value="<?= esc($cat['nama']) ?>" required>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<?php endforeach; ?>
 <?= $this->endSection() ?>

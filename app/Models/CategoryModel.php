@@ -12,6 +12,7 @@ class CategoryModel extends Model
     protected $allowedFields = ['nama'];
 
     protected $validationRules = [
+        'id'   => 'permit_empty|is_natural_no_zero',
         'nama' => 'required|min_length[2]|max_length[100]|is_unique[categories.nama,id,{id}]',
     ];
 

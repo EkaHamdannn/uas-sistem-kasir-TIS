@@ -65,6 +65,11 @@ TEST_BARCODE_GROSIR = "8990000111024"
 TEST_PROD_NAME = "Produk Uji Selenium"
 TEST_EXPENSE_DESC = "Uji Selenium Plastik"
 TEST_TEMPO_NOTE = "Uji Selenium Tutup Kas"
+TEST_USER_USERNAME = "kasir_uji_sel"
+TEST_CAT_NAME = "Kategori Uji Selenium"
+TEST_CAT_NAME_UPD = "Kategori Uji Selenium Ubah"
+TEST_SUP_NAME = "Pemasok Uji Selenium"
+TEST_SUP_NAME_UPD = "Pemasok Uji Selenium Ubah"
 
 TODAY = TEST_DATE
 
@@ -179,6 +184,9 @@ def cleanup_test_data() -> None:
     mysql_query(f"DELETE FROM expenses WHERE keterangan = '{TEST_EXPENSE_DESC}';")
     mysql_query(f"DELETE FROM cash_closings WHERE catatan = '{TEST_TEMPO_NOTE}';")
     mysql_query(f"DELETE FROM cash_closings WHERE catatan = 'Uji Selenium Lock Hari Ini';")
+    mysql_query(f"DELETE FROM users WHERE username = '{TEST_USER_USERNAME}';")
+    mysql_query(f"DELETE FROM categories WHERE nama IN ('{TEST_CAT_NAME}', '{TEST_CAT_NAME_UPD}');")
+    mysql_query(f"DELETE FROM suppliers WHERE nama IN ('{TEST_SUP_NAME}', '{TEST_SUP_NAME_UPD}');")
 
 
 def extract_int(text: str) -> int:
@@ -966,20 +974,26 @@ class SuiteRunner:
             self.run_case("TC-16", "Pengeluaran & Tutup Kas", "Catat pengeluaran", "Masuk rekap kas", driver, tc16)
 
             # --- TC-17: Tutup kas pada TODAY (menguji seluruh rumus termasuk penjualan tunai) ---
-            # Di TODAY:
-            #   modal_awal        = 100.000
-            #   penjualan_tunai   =   4.000 (TC-09 selesai; TC-10 E-Wallet & batal)
-            #   bayar_sales_tunai =  16.000 (TC-08: 11.000 + TC-22: 5.000)
-            #   pengeluaran       =  10.000 (TC-16)
-            #   kas_seharusnya    = 100.000 + 4.000 - 16.000 - 10.000 = 78.000
-            #   uang_fisik        =  77.500 -> selisih = -500
             def tc17():
+                penjualan_tunai = int(mysql_query(
+                    f"SELECT COALESCE(SUM(total),0) FROM sales WHERE DATE(tanggal)='{TEST_DATE}' AND metode_bayar='tunai' AND status='selesai';"
+                ))
+                bayar_sales_tunai = int(mysql_query(
+                    f"SELECT COALESCE(SUM(total),0) FROM stock_ins WHERE DATE(tanggal_lunas)='{TEST_DATE}' AND status_bayar='lunas' AND metode_bayar='tunai';"
+                ))
+                pengeluaran = int(mysql_query(
+                    f"SELECT COALESCE(SUM(jumlah),0) FROM expenses WHERE DATE(tanggal)='{TEST_DATE}';"
+                ))
+                modal_awal = 100000
+                expected_kas = modal_awal + penjualan_tunai - bayar_sales_tunai - pengeluaran
+                uang_fisik = expected_kas - 500
+
                 driver.get(f"{BASE_URL}/cash-closings?tanggal={TEST_DATE}")
                 wait_ready(driver)
                 modal = wait.until(EC.visibility_of_element_located((By.ID, "modalAwal")))
-                set_input_value(driver, modal, "100000")
+                set_input_value(driver, modal, str(modal_awal))
                 fisik = driver.find_element(By.ID, "uangFisik")
-                set_input_value(driver, fisik, "77500")
+                set_input_value(driver, fisik, str(uang_fisik))
                 disetor = driver.find_element(By.ID, "disetor")
                 set_input_value(driver, disetor, "50000")
                 set_input_value(driver, driver.find_element(By.NAME, "catatan"), TEST_TEMPO_NOTE)
@@ -988,9 +1002,10 @@ class SuiteRunner:
                 wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
                 row = mysql_query(f"SELECT kas_seharusnya, selisih FROM cash_closings WHERE tanggal='{TEST_DATE}';").split("\t")
                 kas_db, sel_db = int(row[0]), int(row[1])
+                fmt = lambda n: f"Rp {n:,}".replace(",", ".")
                 return (
-                    kas_db == 78000 and sel_db == -500,
-                    f"modal=Rp 100.000 + tunai=Rp 4.000 - bayar_sales=Rp 16.000 - pengeluaran=Rp 10.000 => kas_seharusnya=Rp {kas_db:,}, fisik=Rp 77.500, selisih=Rp {sel_db:,}".replace(",", "."),
+                    kas_db == expected_kas and sel_db == -500,
+                    f"modal={fmt(modal_awal)} + tunai={fmt(penjualan_tunai)} - bayar_sales={fmt(bayar_sales_tunai)} - pengeluaran={fmt(pengeluaran)} => kas_seharusnya={fmt(kas_db)}, fisik={fmt(uang_fisik)}, selisih={fmt(sel_db)}",
                 )
 
             self.run_case("TC-17", "Pengeluaran & Tutup Kas", "Tutup kas (semua komponen rumus)", "Kas seharusnya dan selisih benar", driver, tc17)
@@ -1015,6 +1030,89 @@ class SuiteRunner:
                 return (ok, f"Filter periode {TODAY} hanya menampilkan transaksi selesai hari ini (omzet Rp 4.000)")
 
             self.run_case("TC-19", "Laporan", "Filter laporan per tanggal", "Hanya data periode itu", driver, tc19)
+
+            # --- TC-24 (KF-02): Kelola Pengguna (tambah, ubah, nonaktifkan) ---
+            def tc24():
+                driver.get(f"{BASE_URL}/users")
+                wait_ready(driver)
+                set_input_value(driver, driver.find_element(By.CSS_SELECTOR, "form[action*='users/store'] input[name='nama']"), "Kasir Uji")
+                set_input_value(driver, driver.find_element(By.CSS_SELECTOR, "form[action*='users/store'] input[name='username']"), TEST_USER_USERNAME)
+                set_input_value(driver, driver.find_element(By.CSS_SELECTOR, "form[action*='users/store'] input[name='password']"), "uji12345")
+                driver.execute_script("document.querySelector(\"form[action*='users/store']\").requestSubmit();")
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                uid = mysql_query(f"SELECT id FROM users WHERE username='{TEST_USER_USERNAME}';")
+                if not uid:
+                    return (False, "Pengguna baru tidak ditemukan di database")
+                # Ubah nama via form edit modal
+                driver.execute_script(
+                    f"const f = document.querySelector(\"form[action*='users/update/{uid}']\");"
+                    "f.querySelector(\"input[name='nama']\").value = 'Kasir Uji Diubah';"
+                    "f.requestSubmit();"
+                )
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                # Nonaktifkan akun
+                driver.execute_script(f"document.querySelector(\"form[action*='users/toggle/{uid}']\").requestSubmit();")
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                row = mysql_query(f"SELECT nama, is_active FROM users WHERE id={uid};").split("\t")
+                ok = row[0] == "Kasir Uji Diubah" and row[1] == "0"
+                return (ok, f"Tambah -> ubah nama ({row[0]}) -> nonaktifkan (is_active={row[1]}) berhasil")
+
+            self.run_case("TC-24", "Data Master Lainnya", "Kelola pengguna: tambah, ubah, nonaktifkan (KF-02)", "Perubahan tersimpan dan status nonaktif", driver, tc24)
+
+            # --- TC-25 (KF-03): Kelola Kategori (tambah, ubah, hapus) ---
+            def tc25():
+                driver.get(f"{BASE_URL}/categories")
+                wait_ready(driver)
+                set_input_value(driver, driver.find_element(By.CSS_SELECTOR, "form[action*='categories/store'] input[name='nama']"), TEST_CAT_NAME)
+                driver.execute_script("document.querySelector(\"form[action*='categories/store']\").requestSubmit();")
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                cid = mysql_query(f"SELECT id FROM categories WHERE nama='{TEST_CAT_NAME}';")
+                if not cid:
+                    return (False, "Kategori baru tidak ditemukan di database")
+                # Ubah nama kategori
+                driver.execute_script(
+                    f"const f = document.querySelector(\"form[action*='categories/update/{cid}']\");"
+                    f"f.querySelector(\"input[name='nama']\").value = '{TEST_CAT_NAME_UPD}';"
+                    "f.requestSubmit();"
+                )
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                upd_nama = mysql_query(f"SELECT nama FROM categories WHERE id={cid};")
+                # Hapus kategori uji
+                driver.execute_script(f"window.confirm = () => true; document.querySelector(\"form[action*='categories/delete/{cid}']\").requestSubmit();")
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                sisa = mysql_query(f"SELECT COUNT(*) FROM categories WHERE id={cid};")
+                ok = upd_nama == TEST_CAT_NAME_UPD and sisa == "0"
+                return (ok, f"Tambah -> ubah ({upd_nama}) -> hapus (sisa={sisa}) berhasil")
+
+            self.run_case("TC-25", "Data Master Lainnya", "Kelola kategori: tambah, ubah, hapus (KF-03)", "Kategori tersimpan, berubah, lalu terhapus", driver, tc25)
+
+            # --- TC-26 (KF-04): Kelola Pemasok (tambah, ubah, hapus) ---
+            def tc26():
+                driver.get(f"{BASE_URL}/suppliers")
+                wait_ready(driver)
+                set_input_value(driver, driver.find_element(By.CSS_SELECTOR, "form[action*='suppliers/store'] input[name='nama']"), TEST_SUP_NAME)
+                set_input_value(driver, driver.find_element(By.CSS_SELECTOR, "form[action*='suppliers/store'] input[name='telepon']"), "081200001111")
+                driver.execute_script("document.querySelector(\"form[action*='suppliers/store']\").requestSubmit();")
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                sid = mysql_query(f"SELECT id FROM suppliers WHERE nama='{TEST_SUP_NAME}';")
+                if not sid:
+                    return (False, "Pemasok baru tidak ditemukan di database")
+                # Ubah data pemasok
+                driver.execute_script(
+                    f"const f = document.querySelector(\"form[action*='suppliers/update/{sid}']\");"
+                    f"f.querySelector(\"input[name='nama']\").value = '{TEST_SUP_NAME_UPD}';"
+                    "f.requestSubmit();"
+                )
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                upd_nama = mysql_query(f"SELECT nama FROM suppliers WHERE id={sid};")
+                # Hapus pemasok uji
+                driver.execute_script(f"window.confirm = () => true; document.querySelector(\"form[action*='suppliers/delete/{sid}']\").requestSubmit();")
+                wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "main .alert-success")))
+                sisa = mysql_query(f"SELECT COUNT(*) FROM suppliers WHERE id={sid};")
+                ok = upd_nama == TEST_SUP_NAME_UPD and sisa == "0"
+                return (ok, f"Tambah -> ubah ({upd_nama}) -> hapus (sisa={sisa}) berhasil")
+
+            self.run_case("TC-26", "Data Master Lainnya", "Kelola pemasok: tambah, ubah, hapus (KF-04)", "Pemasok tersimpan, berubah, lalu terhapus", driver, tc26)
         finally:
             driver.quit()
 

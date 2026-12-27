@@ -86,45 +86,6 @@
                                         <?php endif; ?>
                                     </td>
                                 </tr>
-
-                                <div class="modal fade" id="editUser<?= $u['id'] ?>" tabindex="-1">
-                                    <div class="modal-dialog modal-dialog-centered">
-                                        <div class="modal-content">
-                                            <form action="<?= site_url('users/update/' . $u['id']) ?>" method="post" autocomplete="off">
-                                                <?= csrf_field() ?>
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title fs-6 fw-bold">Ubah Pengguna</h5>
-                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <div class="mb-3">
-                                                        <label class="form-label small fw-semibold">Nama Lengkap</label>
-                                                        <input type="text" name="nama" class="form-control" value="<?= esc($u['nama']) ?>" required>
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label class="form-label small fw-semibold">Username</label>
-                                                        <input type="text" name="username" class="form-control" value="<?= esc($u['username']) ?>" required>
-                                                    </div>
-                                                    <div class="mb-3">
-                                                        <label class="form-label small fw-semibold">Peran</label>
-                                                        <select name="role" class="form-select" required>
-                                                            <option value="kasir" <?= $u['role'] === 'kasir' ? 'selected' : '' ?>>Kasir</option>
-                                                            <option value="pemilik" <?= $u['role'] === 'pemilik' ? 'selected' : '' ?>>Pemilik</option>
-                                                        </select>
-                                                    </div>
-                                                    <div>
-                                                        <label class="form-label small fw-semibold">Password Baru (kosongkan jika tidak diubah)</label>
-                                                        <input type="password" name="password" class="form-control" minlength="6" placeholder="Min. 6 karakter">
-                                                    </div>
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
-                                                    <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
-                                                </div>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
                             <?php endforeach; ?>
                         </tbody>
                     </table>
@@ -137,4 +98,45 @@
         </div>
     </div>
 </div>
+
+<?php foreach ($users as $u): ?>
+    <div class="modal fade" id="editUser<?= $u['id'] ?>" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form action="<?= site_url('users/update/' . $u['id']) ?>" method="post" autocomplete="off">
+                    <?= csrf_field() ?>
+                    <div class="modal-header">
+                        <h5 class="modal-title fs-6 fw-bold">Ubah Pengguna</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Nama Lengkap</label>
+                            <input type="text" name="nama" class="form-control" value="<?= esc($u['nama']) ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Username</label>
+                            <input type="text" name="username" class="form-control" value="<?= esc($u['username']) ?>" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Peran</label>
+                            <select name="role" class="form-select" required>
+                                <option value="kasir" <?= $u['role'] === 'kasir' ? 'selected' : '' ?>>Kasir</option>
+                                <option value="pemilik" <?= $u['role'] === 'pemilik' ? 'selected' : '' ?>>Pemilik</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="form-label small fw-semibold">Password Baru (kosongkan jika tidak diubah)</label>
+                            <input type="password" name="password" class="form-control" minlength="6" placeholder="Min. 6 karakter">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-sm btn-primary">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+<?php endforeach; ?>
 <?= $this->endSection() ?>

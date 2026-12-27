@@ -21,6 +21,7 @@ class CashClosingModel extends Model
     ];
 
     protected $validationRules = [
+        'id'         => 'permit_empty|is_natural_no_zero',
         'user_id'    => 'required|is_natural_no_zero',
         'tanggal'    => 'required|valid_date[Y-m-d]|is_unique[cash_closings.tanggal,id,{id}]',
         'modal_awal' => 'required|is_natural',

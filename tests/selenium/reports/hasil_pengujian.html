@@ -45,21 +45,21 @@
     <div class="header">
       <div>
         <h1>Laporan Pengujian Otomatis Black-Box (Selenium)</h1>
-        <div class="meta">Sistem Informasi Kasir &amp; Penjualan — <strong>Toko Felisya</strong> &bull; 25 Dec 2026 09:42:52 WIB</div>
+        <div class="meta">Sistem Informasi Kasir &amp; Penjualan — <strong>Toko Felisya</strong> &bull; 25 Dec 2026 19:10:55 WIB</div>
         <div style="margin-top:10px;"><button class="print-btn" onclick="window.print()">Cetak / Simpan PDF</button></div>
       </div>
       <div class="score-box">
         <div class="pct">100.0%</div>
-        <div class="label">24/24 PASS</div>
+        <div class="label">27/27 PASS</div>
       </div>
     </div>
 
     <div class="grid-kpi">
-      <div class="kpi"><div class="k-label">Total Test Case</div><div class="k-val">24</div></div>
-      <div class="kpi"><div class="k-label">Lulus (PASS)</div><div class="k-val" style="color:#16a34a;">24</div></div>
+      <div class="kpi"><div class="k-label">Total Test Case</div><div class="k-val">27</div></div>
+      <div class="kpi"><div class="k-label">Lulus (PASS)</div><div class="k-val" style="color:#16a34a;">27</div></div>
       <div class="kpi"><div class="k-label">Gagal (FAIL)</div><div class="k-val" style="color:#dc2626;">0</div></div>
       <div class="kpi"><div class="k-label">Tingkat Kelulusan</div><div class="k-val" style="color:#2563eb;">100.0%</div></div>
-      <div class="kpi"><div class="k-label">Total Durasi</div><div class="k-val">39.7s</div></div>
+      <div class="kpi"><div class="k-label">Total Durasi</div><div class="k-val">56.2s</div></div>
     </div>
 
     <div class="two-col">
@@ -97,6 +97,11 @@
             </div>
             
             <div class="mod-row">
+              <div class="mod-meta"><span>Data Master Lainnya</span><strong>3/3 (100%)</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#16a34a;"></div></div>
+            </div>
+            
+            <div class="mod-row">
               <div class="mod-meta"><span>Kompatibilitas</span><strong>2/2 (100%)</strong></div>
               <div class="bar-track"><div class="bar-fill" style="width:100.0%;background:#16a34a;"></div></div>
             </div>
@@ -104,13 +109,13 @@
       </div>
       <div class="card">
         <h2>Ringkasan &amp; Catatan Pengujian</h2>
-        <p style="margin-top:0;line-height:1.5;">Seluruh 24 skenario uji otomatis berjalan sesuai hasil yang diharapkan (100.0% PASS). Hasil ini perlu dilengkapi uji coba langsung (UAT) bersama pengguna di Toko Felisya, termasuk kamera ponsel asli dan scanner USB fisik.</p>
+        <p style="margin-top:0;line-height:1.5;">Seluruh 27 skenario uji otomatis berjalan sesuai hasil yang diharapkan (100.0% PASS). Hasil ini perlu dilengkapi uji coba langsung (UAT) bersama pengguna di Toko Felisya, termasuk kamera ponsel asli dan scanner USB fisik.</p>
         <ul style="padding-left:18px;font-size:0.9rem;line-height:1.55;"><li>Seluruh skenario otomatis lulus (100.0% PASS). Lanjutkan ke uji coba UAT langsung bersama narasumber di Toko Felisya.</li><li>Catatan metodologi: TC-20a menggunakan emulasi layar ponsel di Chrome (390×844) dan TC-23 menggunakan simulasi input keyboard barcode + Enter (bukan alat scanner USB/kamera fisik). Keduanya tetap perlu diverifikasi langsung pada perangkat asli saat UAT.</li><li>Sebelum deployment ke hosting: set CI_ENVIRONMENT=production, aktifkan HTTPS (wajib agar kamera HP diizinkan browser), dan ganti password default akun seeder.</li></ul>
       </div>
     </div>
 
     <div class="card">
-      <h2>Rincian Hasil Pengujian (24 Skenario)</h2>
+      <h2>Rincian Hasil Pengujian (27 Skenario)</h2>
       <div style="overflow-x:auto;">
         <table>
           <thead>
@@ -131,7 +136,7 @@
               <td>Password salah</td>
               <td>Muncul pesan gagal</td>
               <td>Muncul pesan: &quot;Username atau password salah.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.83s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.91s</div></td>
               <td class="center"><a href="../screenshots/TC-02.png" target="_blank"><img src="../screenshots/TC-02.png" alt="TC-02" class="thumb"></a></td>
             </tr>
             
@@ -141,7 +146,7 @@
               <td>Login data benar (pemilik)</td>
               <td>Masuk dashboard</td>
               <td>Berhasil masuk ke http://localhost:8080/dashboard (&quot;Dashboard Pemilik&quot;)</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.87s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.94s</div></td>
               <td class="center"><a href="../screenshots/TC-01.png" target="_blank"><img src="../screenshots/TC-01.png" alt="TC-01" class="thumb"></a></td>
             </tr>
             
@@ -151,7 +156,7 @@
               <td>Kasir membuka URL menu pemilik</td>
               <td>Akses ditolak</td>
               <td>Akses kasir ke /reports ditolak dengan halaman 403 - Akses Ditolak</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">3.02s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">3.23s</div></td>
               <td class="center"><a href="../screenshots/TC-03.png" target="_blank"><img src="../screenshots/TC-03.png" alt="TC-03" class="thumb"></a></td>
             </tr>
             
@@ -160,8 +165,8 @@
               <td>Data Master Produk</td>
               <td>Tambah produk valid</td>
               <td>Produk tersimpan</td>
-              <td>Produk tersimpan (id=26): &quot;Produk berhasil ditambahkan.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.75s</div></td>
+              <td>Produk tersimpan (id=34): &quot;Produk berhasil ditambahkan.&quot;</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.83s</div></td>
               <td class="center"><a href="../screenshots/TC-04.png" target="_blank"><img src="../screenshots/TC-04.png" alt="TC-04" class="thumb"></a></td>
             </tr>
             
@@ -171,7 +176,7 @@
               <td>Kode produk ganda</td>
               <td>Ditolak</td>
               <td>Ditolak (jumlah baris=1): &quot;Periksa kembali input Anda: Kode produk sudah digunakan.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.33s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.42s</div></td>
               <td class="center"><a href="../screenshots/TC-05.png" target="_blank"><img src="../screenshots/TC-05.png" alt="TC-05" class="thumb"></a></td>
             </tr>
             
@@ -181,7 +186,7 @@
               <td>Harga negatif (validasi server)</td>
               <td>Ditolak</td>
               <td>Validasi server menolak harga negatif: &quot;Periksa kembali input Anda: Harga jual harus lebih dari 0.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.31s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.43s</div></td>
               <td class="center"><a href="../screenshots/TC-06.png" target="_blank"><img src="../screenshots/TC-06.png" alt="TC-06" class="thumb"></a></td>
             </tr>
             
@@ -191,7 +196,7 @@
               <td>Ubah harga jual</td>
               <td>Harga baru dipakai di kasir</td>
               <td>Harga baru tampil di kasir: &quot;Produk Uji Selenium Rp 2.000 Stok: 20 Grosir: Rp 14.000/renceng&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.52s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.65s</div></td>
               <td class="center"><a href="../screenshots/TC-07.png" target="_blank"><img src="../screenshots/TC-07.png" alt="TC-07" class="thumb"></a></td>
             </tr>
             
@@ -201,7 +206,7 @@
               <td>Stok masuk 10 unit</td>
               <td>Stok bertambah 10</td>
               <td>Stok bertambah dari 20 menjadi 30 pcs (tanggal 2026-12-25)</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.09s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.26s</div></td>
               <td class="center"><a href="../screenshots/TC-08.png" target="_blank"><img src="../screenshots/TC-08.png" alt="TC-08" class="thumb"></a></td>
             </tr>
             
@@ -210,8 +215,8 @@
               <td>Stok Masuk &amp; Tempo</td>
               <td>Stok masuk secara tempo</td>
               <td>Stok bertambah, kas tidak berkurang</td>
-              <td>Stok=35 pcs, faktur tempo #10, pembayaran sales tetap Rp 11.000: True</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.06s</div></td>
+              <td>Stok=35 pcs, faktur tempo #22, pembayaran sales tetap Rp 11.000: True</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.23s</div></td>
               <td class="center"><a href="../screenshots/TC-21.png" target="_blank"><img src="../screenshots/TC-21.png" alt="TC-21" class="thumb"></a></td>
             </tr>
             
@@ -220,8 +225,8 @@
               <td>Stok Masuk &amp; Tempo</td>
               <td>Lunasi tagihan tempo</td>
               <td>Status lunas; jika tunai, kas berkurang</td>
-              <td>Tagihan #10 status=lunas, tanggal_lunas=2026-12-25 09:43:19</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.34s</div></td>
+              <td>Tagihan #22 status=lunas, tanggal_lunas=2026-12-25 19:11:23</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.41s</div></td>
               <td class="center"><a href="../screenshots/TC-22.png" target="_blank"><img src="../screenshots/TC-22.png" alt="TC-22" class="thumb"></a></td>
             </tr>
             
@@ -230,8 +235,8 @@
               <td>Transaksi POS &amp; Struk</td>
               <td>Jual 2 unit (1 produk) tunai</td>
               <td>Total dan kembalian benar</td>
-              <td>Faktur TRX-20261225-0001: total=Rp 4.000. bayar=Rp 10.000. kembalian=Rp 6.000</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.43s</div></td>
+              <td>Faktur TRX-20261225-0004: total=Rp 4.000. bayar=Rp 10.000. kembalian=Rp 6.000</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.55s</div></td>
               <td class="center"><a href="../screenshots/TC-09.png" target="_blank"><img src="../screenshots/TC-09.png" alt="TC-09" class="thumb"></a></td>
             </tr>
             
@@ -241,7 +246,7 @@
               <td>Transaksi tersimpan</td>
               <td>Stok berkurang</td>
               <td>Stok otomatis berkurang dari 35 menjadi 33 pcs setelah jual 2 pcs</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.62s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.65s</div></td>
               <td class="center"><a href="../screenshots/TC-13.png" target="_blank"><img src="../screenshots/TC-13.png" alt="TC-13" class="thumb"></a></td>
             </tr>
             
@@ -250,7 +255,7 @@
               <td>Transaksi POS &amp; Struk</td>
               <td>Cetak struk</td>
               <td>Isi sama dengan transaksi</td>
-              <td>Struk 58 mm memuat faktur TRX-20261225-0001, item, total Rp 4.000 &amp; kembalian Rp 6.000</td>
+              <td>Struk 58 mm memuat faktur TRX-20261225-0004, item, total Rp 4.000 &amp; kembalian Rp 6.000</td>
               <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.46s</div></td>
               <td class="center"><a href="../screenshots/TC-14.png" target="_blank"><img src="../screenshots/TC-14.png" alt="TC-14" class="thumb"></a></td>
             </tr>
@@ -261,7 +266,7 @@
               <td>Jual 1 renceng</td>
               <td>Harga grosir dipakai, stok berkurang sesuai isi</td>
               <td>Harga grosir=Rp 14.000 (DANA/E-Wallet), stok berkurang 10 pcs (33-&gt;23)</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.26s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.35s</div></td>
               <td class="center"><a href="../screenshots/TC-10.png" target="_blank"><img src="../screenshots/TC-10.png" alt="TC-10" class="thumb"></a></td>
             </tr>
             
@@ -271,7 +276,7 @@
               <td>Simulasi input barcode grosir + Enter (bukan alat scanner fisik)</td>
               <td>Otomatis masuk satuan grosir &amp; harga grosir</td>
               <td>Scan barcode grosir otomatis masuk satuan=&quot;grosir&quot;. total=Rp 14.000 | &quot;Produk Uji Selenium (GROSIR / renceng) ditambahkan (qty: 1).&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.13s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.17s</div></td>
               <td class="center"><a href="../screenshots/TC-23.png" target="_blank"><img src="../screenshots/TC-23.png" alt="TC-23" class="thumb"></a></td>
             </tr>
             
@@ -280,8 +285,8 @@
               <td>Transaksi POS &amp; Struk</td>
               <td>Jumlah melebihi stok</td>
               <td>Ditolak</td>
-              <td>Transaksi ditolak: &quot;Stok &quot;Produk Uji Selenium&quot; tidak cukup (tersedia 23 pcs).&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.46s</div></td>
+              <td>Transaksi ditolak: &quot;Stok &quot;Produk Uji Selenium&quot; tidak cukup. Tersedia: 23 pcs, dibutuhkan: 50 pcs.&quot;</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.06s</div></td>
               <td class="center"><a href="../screenshots/TC-11.png" target="_blank"><img src="../screenshots/TC-11.png" alt="TC-11" class="thumb"></a></td>
             </tr>
             
@@ -291,7 +296,7 @@
               <td>Uang bayar kurang</td>
               <td>Ditolak</td>
               <td>Transaksi ditolak: &quot;Nominal bayar kurang. Total belanja Rp 2.000, dibayar Rp 500.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.54s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.65s</div></td>
               <td class="center"><a href="../screenshots/TC-12.png" target="_blank"><img src="../screenshots/TC-12.png" alt="TC-12" class="thumb"></a></td>
             </tr>
             
@@ -300,8 +305,8 @@
               <td>Transaksi POS &amp; Struk</td>
               <td>Batalkan transaksi</td>
               <td>Status batal, stok kembali</td>
-              <td>Status=batal, stok kembali 23-&gt;33 pcs | &quot;Transaksi TRX-20261225-0002 berhasil dibatalkan dan stok produk telah dikembalikan.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.42s</div></td>
+              <td>Status=batal, stok kembali 23-&gt;33 pcs | &quot;Transaksi TRX-20261225-0005 berhasil dibatalkan dan stok produk telah dikembalikan.&quot;</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.45s</div></td>
               <td class="center"><a href="../screenshots/TC-15.png" target="_blank"><img src="../screenshots/TC-15.png" alt="TC-15" class="thumb"></a></td>
             </tr>
             
@@ -311,7 +316,7 @@
               <td>Catat pengeluaran</td>
               <td>Masuk rekap kas</td>
               <td>Pengeluaran Rp 10.000 tanggal 2026-12-25 tersimpan dan masuk daftar</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.63s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.62s</div></td>
               <td class="center"><a href="../screenshots/TC-16.png" target="_blank"><img src="../screenshots/TC-16.png" alt="TC-16" class="thumb"></a></td>
             </tr>
             
@@ -320,8 +325,8 @@
               <td>Pengeluaran &amp; Tutup Kas</td>
               <td>Tutup kas (semua komponen rumus)</td>
               <td>Kas seharusnya dan selisih benar</td>
-              <td>modal=Rp 100.000 + tunai=Rp 4.000 - bayar_sales=Rp 16.000 - pengeluaran=Rp 10.000 =&gt; kas_seharusnya=Rp 78.000. fisik=Rp 77.500. selisih=Rp -500</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.57s</div></td>
+              <td>modal=Rp 100.000 + tunai=Rp 30.000 - bayar_sales=Rp 16.000 - pengeluaran=Rp 10.000 =&gt; kas_seharusnya=Rp 104.000, fisik=Rp 103.500, selisih=Rp -500</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.68s</div></td>
               <td class="center"><a href="../screenshots/TC-17.png" target="_blank"><img src="../screenshots/TC-17.png" alt="TC-17" class="thumb"></a></td>
             </tr>
             
@@ -331,7 +336,7 @@
               <td>Transaksi setelah kas ditutup</td>
               <td>Ditolak</td>
               <td>Halaman POS terkunci &amp; tombol simpan nonaktif: &quot;Kas hari ini sudah ditutup! Transaksi penjualan baru tidak dapat disimpan untuk tanggal 25 Des 2026.&quot;</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.54s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.56s</div></td>
               <td class="center"><a href="../screenshots/TC-18.png" target="_blank"><img src="../screenshots/TC-18.png" alt="TC-18" class="thumb"></a></td>
             </tr>
             
@@ -341,8 +346,38 @@
               <td>Filter laporan per tanggal</td>
               <td>Hanya data periode itu</td>
               <td>Filter periode 2026-12-25 hanya menampilkan transaksi selesai hari ini (omzet Rp 4.000)</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.55s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">0.56s</div></td>
               <td class="center"><a href="../screenshots/TC-19.png" target="_blank"><img src="../screenshots/TC-19.png" alt="TC-19" class="thumb"></a></td>
+            </tr>
+            
+            <tr>
+              <td class="nowrap"><strong>TC-24</strong><div class="sub">Chrome</div></td>
+              <td>Data Master Lainnya</td>
+              <td>Kelola pengguna: tambah, ubah, nonaktifkan (KF-02)</td>
+              <td>Perubahan tersimpan dan status nonaktif</td>
+              <td>Tambah -&gt; ubah nama (Kasir Uji Diubah) -&gt; nonaktifkan (is_active=0) berhasil</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">3.52s</div></td>
+              <td class="center"><a href="../screenshots/TC-24.png" target="_blank"><img src="../screenshots/TC-24.png" alt="TC-24" class="thumb"></a></td>
+            </tr>
+            
+            <tr>
+              <td class="nowrap"><strong>TC-25</strong><div class="sub">Chrome</div></td>
+              <td>Data Master Lainnya</td>
+              <td>Kelola kategori: tambah, ubah, hapus (KF-03)</td>
+              <td>Kategori tersimpan, berubah, lalu terhapus</td>
+              <td>Tambah -&gt; ubah (Kategori Uji Selenium Ubah) -&gt; hapus (sisa=0) berhasil</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">3.42s</div></td>
+              <td class="center"><a href="../screenshots/TC-25.png" target="_blank"><img src="../screenshots/TC-25.png" alt="TC-25" class="thumb"></a></td>
+            </tr>
+            
+            <tr>
+              <td class="nowrap"><strong>TC-26</strong><div class="sub">Chrome</div></td>
+              <td>Data Master Lainnya</td>
+              <td>Kelola pemasok: tambah, ubah, hapus (KF-04)</td>
+              <td>Pemasok tersimpan, berubah, lalu terhapus</td>
+              <td>Tambah -&gt; ubah (Pemasok Uji Selenium Ubah) -&gt; hapus (sisa=0) berhasil</td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">3.53s</div></td>
+              <td class="center"><a href="../screenshots/TC-26.png" target="_blank"><img src="../screenshots/TC-26.png" alt="TC-26" class="thumb"></a></td>
             </tr>
             
             <tr>
@@ -351,7 +386,7 @@
               <td>Emulasi layar ponsel (Chrome 390×844)</td>
               <td>Tampilan dan fungsi berjalan</td>
               <td>Tampilan mobile 390x844 rapi (menu offcanvas=True, tombol Scan Kamera=True, tanpa horizontal overflow=True)</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">1.95s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">5.36s</div></td>
               <td class="center"><a href="../screenshots/TC-20_mobile.png" target="_blank"><img src="../screenshots/TC-20_mobile.png" alt="TC-20a" class="thumb"></a></td>
             </tr>
             
@@ -361,7 +396,7 @@
               <td>Buka di Microsoft Edge</td>
               <td>Tampilan dan fungsi berjalan</td>
               <td>Dashboard, grafik penjualan &amp; navigasi berjalan normal di Microsoft Edge</td>
-              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.02s</div></td>
+              <td class="center"><span class="badge badge-pass">PASS</span><div class="sub">2.29s</div></td>
               <td class="center"><a href="../screenshots/TC-20_edge.png" target="_blank"><img src="../screenshots/TC-20_edge.png" alt="TC-20b" class="thumb"></a></td>
             </tr>
             </tbody>

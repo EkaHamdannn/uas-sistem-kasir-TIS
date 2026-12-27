@@ -12,6 +12,7 @@ class UserModel extends Model
     protected $allowedFields    = ['nama', 'username', 'password_hash', 'role', 'is_active'];
 
     protected $validationRules = [
+        'id'       => 'permit_empty|is_natural_no_zero',
         'nama'     => 'required|min_length[2]|max_length[100]',
         'username' => 'required|alpha_dash|min_length[3]|max_length[50]|is_unique[users.username,id,{id}]',
         'role'     => 'required|in_list[pemilik,kasir]',

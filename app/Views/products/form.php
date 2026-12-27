@@ -182,7 +182,7 @@ $val    = static fn (string $field, $default = '') => old($field, $product[$fiel
 <?= $this->section('scripts') ?>
 <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@ericblade/quagga2/dist/quagga.min.js"></script>
-<script src="<?= base_url('assets/js/barcode-helper.js') ?>"></script>
+<script src="<?= base_url('assets/js/barcode-helper.js?v=4') ?>"></script>
 <script>
 (() => {
     const barcodeInput       = document.getElementById('barcodeInput');
